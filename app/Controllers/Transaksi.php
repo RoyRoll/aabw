@@ -2,141 +2,152 @@
 
 namespace App\Controllers;
 
-use CodeIgniter\HTTP\ResponseInterface;
-use CodeIgniter\RESTful\ResourceController;
+use App\Models\ModelAkun3;
+use App\Models\ModelNilai;
+use App\Models\ModelStatus;
 use App\Models\ModelTransaksi;
 use CodeIgniter\HTTP\IncomingRequest;
-use App\Models\ModelAkun3;
-use App\Models\ModelStatus;
-use App\Models\ModelNilai;
+use CodeIgniter\RESTful\ResourceController;
 
 /**
  * @property IncomingRequest $request
  */
-
 class Transaksi extends ResourceController
 {
     protected $objTransaksi;
     protected $objNilai;
     protected $db;
 
-    function __construct()
+    public function __construct()
     {
-        $this->db = \Config\Database::connect();
+        $this->db           = \Config\Database::connect();
         $this->objTransaksi = new ModelTransaksi();
-        $this->objNilai = new ModelNilai;
+        $this->objNilai     = new ModelNilai();
     }
-    /**
-     * Return an array of resource objects, themselves in array format.
-     *
-     * @return ResponseInterface
-     */
+
     public function index()
     {
-        $data['dttransaksi'] = $this->objTransaksi->findAll();
+        $data['dttransaksi'] = $this->objTransaksi->orderBy('tanggal', 'DESC')->findAll();
         return view('transaksi/index', $data);
     }
 
-    /**
-     * Return the properties of a resource object.
-     *
-     * @param int|string|null $id
-     *
-     * @return ResponseInterface
-     */
     public function show($id = null)
     {
-        //
+        $transaksi = $this->objTransaksi->find($id);
+        if (! is_object($transaksi)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $data['dttransaksi'] = $transaksi;
+        $data['dtnilai']     = $this->db->table('tbl_nilai n')
+            ->select('n.*, a.nama_akun3, s.status')
+            ->join('akun3s a', 'a.kode_akun3 = n.kode_akun3', 'left')
+            ->join('tbl_status s', 's.id_status = n.id_status', 'left')
+            ->where('n.id_transaksi', $id)
+            ->get()
+            ->getResult();
+
+        return view('transaksi/show', $data);
     }
 
-    /**
-     * Return a new resource object, with default properties.
-     *
-     * @return ResponseInterface
-     */
     public function new()
     {
         return view('transaksi/new');
     }
 
-    /**
-     * Create a new resource object, from "posted" parameters.
-     *
-     * @return ResponseInterface
-     */
     public function create()
     {
         $data1 = [
-            // ini untuk data tbl_transaksi
-            'kwitansi' => $this->request->getVar('kwitansi'),
-            'tanggal' => $this->request->getVar('tanggal'),
+            'kwitansi'  => $this->request->getVar('kwitansi'),
+            'tanggal'   => $this->request->getVar('tanggal'),
             'deskripsi' => $this->request->getVar('deskripsi'),
             'ketjurnal' => $this->request->getVar('ketjurnal'),
         ];
-        // simpan data ke tbl_transaksi
         $this->db->table('tbl_transaksi')->insert($data1);
+        $id_transaksi = $this->db->insertID();
 
-        // kita ambil ID dari tbl_transaksi
-        $id_transaksi = $this->objTransaksi->insertID();
-        $kode_akun3 = $this->request->getVar('kode_akun3');
-        $debit = $this->request->getVar('debit');
-        $kredit = $this->request->getVar('kredit');
-        $id_status = $this->request->getVar('id_status');
+        $kode_akun3 = $this->request->getVar('kode_akun3') ?? [];
+        $debit      = $this->request->getVar('debit') ?? [];
+        $kredit     = $this->request->getVar('kredit') ?? [];
+        $id_status  = $this->request->getVar('id_status') ?? [];
 
+        $data2 = [];
         for ($i = 0; $i < count($kode_akun3); $i++) {
             $data2[] = [
                 'id_transaksi' => $id_transaksi,
-                'kode_akun3' => $kode_akun3[$i],
-                'debit' => $debit[$i],
-                'kredit' => $kredit[$i],
-                'id_status' => $id_status[$i],
+                'kode_akun3'   => $kode_akun3[$i],
+                'debit'        => (float) ($debit[$i] ?? 0),
+                'kredit'       => (float) ($kredit[$i] ?? 0),
+                'id_status'    => (int) ($id_status[$i] ?? 5),
             ];
         }
-        
-        $this->objNilai->insertBatch($data2);
+
+        if ($data2 !== []) {
+            $this->objNilai->insertBatch($data2);
+        }
+
         return redirect()->to(site_url('transaksi'))->with('success', 'Data Berhasil di Simpan');
     }
 
-    /**
-     * Return the editable properties of a resource object.
-     *
-     * @param int|string|null $id
-     *
-     * @return ResponseInterface
-     */
     public function edit($id = null)
     {
-        //
+        $transaksi = $this->objTransaksi->find($id);
+        if (! is_object($transaksi)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $data['dttransaksi'] = $transaksi;
+        $data['dtnilai']     = $this->objNilai->where('id_transaksi', $id)->findAll();
+        $data['dtakun3']     = (new ModelAkun3())->findAll();
+        $data['dtstatus']    = (new ModelStatus())->findAll();
+
+        return view('transaksi/edit', $data);
     }
 
-    /**
-     * Add or update a model resource, from "posted" properties.
-     *
-     * @param int|string|null $id
-     *
-     * @return ResponseInterface
-     */
     public function update($id = null)
     {
-        //
+        $data1 = [
+            'kwitansi'  => $this->request->getVar('kwitansi'),
+            'tanggal'   => $this->request->getVar('tanggal'),
+            'deskripsi' => $this->request->getVar('deskripsi'),
+            'ketjurnal' => $this->request->getVar('ketjurnal'),
+        ];
+        $this->db->table('tbl_transaksi')->where(['id_transaksi' => $id])->update($data1);
+        $this->objNilai->where('id_transaksi', $id)->delete();
+
+        $kode_akun3 = $this->request->getVar('kode_akun3') ?? [];
+        $debit      = $this->request->getVar('debit') ?? [];
+        $kredit     = $this->request->getVar('kredit') ?? [];
+        $id_status  = $this->request->getVar('id_status') ?? [];
+
+        $data2 = [];
+        for ($i = 0; $i < count($kode_akun3); $i++) {
+            $data2[] = [
+                'id_transaksi' => $id,
+                'kode_akun3'   => $kode_akun3[$i],
+                'debit'        => (float) ($debit[$i] ?? 0),
+                'kredit'       => (float) ($kredit[$i] ?? 0),
+                'id_status'    => (int) ($id_status[$i] ?? 5),
+            ];
+        }
+
+        if ($data2 !== []) {
+            $this->objNilai->insertBatch($data2);
+        }
+
+        return redirect()->to(site_url('transaksi'))->with('success', 'Data Berhasil di Update');
     }
 
-    /**
-     * Delete the designated resource object from the model.
-     *
-     * @param int|string|null $id
-     *
-     * @return ResponseInterface
-     */
     public function delete($id = null)
     {
+        $this->objNilai->where(['id_transaksi' => $id])->delete();
         $this->objTransaksi->where(['id_transaksi' => $id])->delete();
         return redirect()->to(site_url('transaksi'))->with('success', 'Data Berhasil Di Hapus');
     }
 
     public function akun3()
     {
-        $akun3 = model(ModelAkun3::class);
+        $akun3  = model(ModelAkun3::class);
         $result = $akun3->findAll();
         return $this->response->setJSON($result);
     }
@@ -147,5 +158,4 @@ class Transaksi extends ResourceController
         $result = $status->findAll();
         return $this->response->setJSON($result);
     }
-
 }

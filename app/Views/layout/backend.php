@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
 
-    <?= $this->renderSection('title') ?>;
+    <?= $this->renderSection('title') ?>
 
     <!-- General CSS Files -->
     <link rel="stylesheet" href="<?= is_file(FCPATH . 'template/node_modules/bootstrap/dist/css/bootstrap.min.css') ? base_url('template/node_modules/bootstrap/dist/css/bootstrap.min.css') : 'https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css' ?>">
@@ -271,7 +271,7 @@
 
             <!-- Main Content -->
             <div class="main-content">
-                <?= $this->renderSection('content') ?>;
+                <?= $this->renderSection('content') ?>
             </div>
             <footer class="main-footer">
                 <div class="footer-left">

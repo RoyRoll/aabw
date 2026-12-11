@@ -7,6 +7,7 @@ use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use Dompdf\Dompdf;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,5 +64,32 @@ abstract class BaseController extends Controller
         // E.g.: $this->session = service('session');
 
         $this->db = \Config\Database::connect();
+    }
+
+    /**
+     * Read common date range filter from query string.
+     */
+    protected function getDateFilter(): array
+    {
+        return [
+            'tglawal'  => (string) ($this->request->getGet('tglawal') ?? ''),
+            'tglakhir' => (string) ($this->request->getGet('tglakhir') ?? ''),
+        ];
+    }
+
+    /**
+     * Render a view into an inline PDF response using Dompdf.
+     */
+    protected function renderPdf(string $view, array $data, string $filename, string $orientation = 'portrait'): ResponseInterface
+    {
+        $dompdf = new Dompdf();
+        $dompdf->loadHtml(view($view, $data));
+        $dompdf->setPaper('A4', $orientation);
+        $dompdf->render();
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
+            ->setBody($dompdf->output());
     }
 }

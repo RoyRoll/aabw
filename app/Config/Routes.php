@@ -55,3 +55,29 @@ $routes->get('/transaksi', 'Transaksi::index');
 $routes->get('/transaksi/new', 'Transaksi::new');
 $routes->post('/transaksi', 'Transaksi::create');
 $routes->resource('transaksi');
+
+$routes->resource('penyesuaian');
+
+$routes->get('/jurnalumum', 'JurnalUmum::index');
+$routes->get('/jurnalumum/pdf', 'JurnalUmum::pdf');
+
+$routes->get('/posting', 'Posting::index');
+$routes->get('/posting/pdf', 'Posting::pdf');
+
+$routes->get('/neracasaldo', 'NeracaSaldo::index');
+$routes->get('/neracasaldo/pdf', 'NeracaSaldo::pdf');
+
+$routes->get('/neracalajur', 'NeracaLajur::index');
+$routes->get('/neracalajur/pdf', 'NeracaLajur::pdf');
+
+$routes->get('/labarugi', 'LabaRugi::index');
+$routes->get('/labarugi/pdf', 'LabaRugi::pdf');
+
+$routes->get('/perubahanmodal', 'PerubahanModal::index');
+$routes->get('/perubahanmodal/pdf', 'PerubahanModal::pdf');
+
+$routes->get('/neraca', 'Neraca::index');
+$routes->get('/neraca/pdf', 'Neraca::pdf');
+
+$routes->get('/aruskas', 'ArusKas::index');
+$routes->get('/aruskas/pdf', 'ArusKas::pdf');
