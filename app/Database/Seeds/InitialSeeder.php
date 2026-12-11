@@ -26,6 +26,14 @@ class InitialSeeder extends Seeder
             $this->call('SeederStatus');
         }
 
+        if ($this->db->table('tbl_transaksi')->countAll() === 0) {
+            $this->call('SeederTransaksi');
+        }
+
+        if ($this->db->table('tbl_penyesuaian')->countAll() === 0) {
+            $this->call('SeederPenyesuaian');
+        }
+
         if ($this->db->table('users')->countAll() === 0) {
             $users = model(UserModel::class);
             $user  = new User([
