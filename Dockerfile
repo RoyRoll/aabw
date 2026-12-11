@@ -4,13 +4,14 @@ FROM php:8.2-apache
 ENV CI_ENVIRONMENT=production \
     APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-# Install system dependencies and required PHP extensions (MySQL + CodeIgniter 4 intl/mbstring)
+# Install system dependencies and required PHP extensions (MySQL + SQLite3 + CodeIgniter 4 intl/mbstring)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     libicu-dev \
     libonig-dev \
-    && docker-php-ext-install mysqli pdo pdo_mysql intl mbstring \
+    libsqlite3-dev \
+    && docker-php-ext-install mysqli pdo pdo_mysql pdo_sqlite intl mbstring \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite for CodeIgniter 4 routing (.htaccess)
@@ -36,12 +37,14 @@ COPY . .
 # Generate optimized autoloader including App/ and Config/ namespaces
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-# Ensure writable directories exist and Apache www-data owns application files
-RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar \
+# Configure container entrypoint (strips CRLF if built from Windows)
+RUN cp /var/www/html/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh \
+    && sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && mkdir -p writable/database writable/cache writable/logs writable/session writable/uploads writable/debugbar \
     && chown -R www-data:www-data /var/www/html \
     && chmod -R 775 /var/www/html/writable
 
 EXPOSE 80
 
-# Dynamically bind Apache to Render's $PORT (defaults to 80 locally)
-CMD ["sh", "-c", "PORT_TO_USE=${PORT:-80}; sed -i \"s/^Listen .*/Listen ${PORT_TO_USE}/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:[0-9]*>/<VirtualHost *:${PORT_TO_USE}>/\" /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]
+CMD ["/usr/local/bin/docker-entrypoint.sh"]

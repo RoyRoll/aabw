@@ -193,12 +193,40 @@ class Database extends Config
     {
         parent::__construct();
 
-        $this->default['hostname'] = $this->readEnv('DB_HOST', $this->default['hostname']);
-        $this->default['username'] = $this->readEnv('DB_USER', $this->default['username']);
-        $this->default['password'] = $this->readEnv('DB_PASS', $this->default['password']);
-        $this->default['database'] = $this->readEnv('DB_NAME', $this->default['database']);
-        $this->default['port']     = (int) $this->readEnv('DB_PORT', (string) $this->default['port']);
-        $this->default['DBDebug']  = (ENVIRONMENT !== 'production');
+        $dbHost   = $this->readEnv('DB_HOST', '');
+        $dbDriver = $this->readEnv('DB_DRIVER', '');
+
+        if ($dbHost === '' && ($dbDriver === 'SQLite3' || ($dbDriver === '' && extension_loaded('sqlite3')))) {
+            $sqlitePath = $this->readEnv(
+                'DB_SQLITE_PATH',
+                WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'aabw.sqlite'
+            );
+
+            $this->default = [
+                'DSN'         => '',
+                'database'    => $sqlitePath,
+                'DBDriver'    => 'SQLite3',
+                'DBPrefix'    => '',
+                'DBDebug'     => (ENVIRONMENT !== 'production'),
+                'swapPre'     => '',
+                'failover'    => [],
+                'foreignKeys' => false,
+                'busyTimeout' => 5000,
+                'synchronous' => null,
+                'dateFormat'  => [
+                    'date'     => 'Y-m-d',
+                    'datetime' => 'Y-m-d H:i:s',
+                    'time'     => 'H:i:s',
+                ],
+            ];
+        } else {
+            $this->default['hostname'] = $dbHost !== '' ? $dbHost : $this->default['hostname'];
+            $this->default['username'] = $this->readEnv('DB_USER', $this->default['username']);
+            $this->default['password'] = $this->readEnv('DB_PASS', $this->default['password']);
+            $this->default['database'] = $this->readEnv('DB_NAME', $this->default['database']);
+            $this->default['port']     = (int) $this->readEnv('DB_PORT', (string) $this->default['port']);
+            $this->default['DBDebug']  = (ENVIRONMENT !== 'production');
+        }
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that

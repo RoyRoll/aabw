@@ -45,8 +45,9 @@ class Akun1 extends BaseController
     {
         if ($id != null) {
             $query = $this->db->table('akun1s')->getWhere(['id_akun1' => $id]);
-            if ($query->resultID->num_rows > 0) {
-                $data['dtakun1'] = $query->getRow();
+            $row   = $query->getRow();
+            if ($row !== null) {
+                $data['dtakun1'] = $row;
                 return view('akun1/edit', $data);
             } else {
                 throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();

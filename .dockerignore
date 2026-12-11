@@ -9,6 +9,8 @@ vendor
 tests
 .env
 .env.*
+*.sqlite
+writable/database/*
 writable/cache/*
 !writable/cache/index.html
 writable/logs/*

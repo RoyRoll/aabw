@@ -24,6 +24,11 @@ use CodeIgniter\HotReloader\HotReloader;
  */
 
 Events::on('pre_system', static function (): void {
+    // Compatibility alias for myth/auth v1.2.x on CodeIgniter 4.6+ where CodeIgniter\Entity was removed
+    if (! class_exists(\CodeIgniter\Entity::class, false)) {
+        class_alias(\CodeIgniter\Entity\Entity::class, \CodeIgniter\Entity::class);
+    }
+
     if (ENVIRONMENT !== 'testing') {
         if (ini_get('zlib.output_compression')) {
             throw FrameworkException::forEnabledZlibOutputCompression();
