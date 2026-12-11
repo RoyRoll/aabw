@@ -8,9 +8,9 @@
     <?= $this->renderSection('title') ?>;
 
     <!-- General CSS Files -->
-    <link rel="stylesheet" href="<?= base_url('template/node_modules/bootstrap/dist/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('template/node_modules/datatables.net-bs4/css/dataTables.bootstrap4.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('template/node_modules/@fortawesome/fontawesome-free/css/all.css') ?>">
+    <link rel="stylesheet" href="<?= is_file(FCPATH . 'template/node_modules/bootstrap/dist/css/bootstrap.min.css') ? base_url('template/node_modules/bootstrap/dist/css/bootstrap.min.css') : 'https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css' ?>">
+    <link rel="stylesheet" href="<?= is_file(FCPATH . 'template/node_modules/datatables.net-bs4/css/dataTables.bootstrap4.min.css') ? base_url('template/node_modules/datatables.net-bs4/css/dataTables.bootstrap4.min.css') : 'https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.21/css/dataTables.bootstrap4.min.css' ?>">
+    <link rel="stylesheet" href="<?= is_file(FCPATH . 'template/node_modules/@fortawesome/fontawesome-free/css/all.css') ? base_url('template/node_modules/@fortawesome/fontawesome-free/css/all.css') : 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css' ?>">
 
     <!-- CSS Libraries -->
 
@@ -66,7 +66,7 @@
                             </div>
                             <div class="search-item">
                                 <a href="#">
-                                    <img class="mr-3 rounded" width="30" src="<?= base_url() ?>/template/assets/img/products/product-1-50.png" alt="product">
+                                    <img class="mr-3 rounded" width="30" src="<?= base_url('template/assets/img/products/product-1-50.png') ?>" alt="product">
                                     Headphone Blitz
                                 </a>
                             </div>
@@ -103,7 +103,7 @@
                             <div class="dropdown-list-content dropdown-list-message">
                                 <a href="#" class="dropdown-item dropdown-item-unread">
                                     <div class="dropdown-item-avatar">
-                                        <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-1.png" class="rounded-circle">
+                                        <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-1.png') ?>" class="rounded-circle">
                                         <div class="is-online"></div>
                                     </div>
                                     <div class="dropdown-item-desc">
@@ -114,7 +114,7 @@
                                 </a>
                                 <a href="#" class="dropdown-item dropdown-item-unread">
                                     <div class="dropdown-item-avatar">
-                                        <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-2.png" class="rounded-circle">
+                                        <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-2.png') ?>" class="rounded-circle">
                                     </div>
                                     <div class="dropdown-item-desc">
                                         <b>Dedik Sugiharto</b>
@@ -124,7 +124,7 @@
                                 </a>
                                 <a href="#" class="dropdown-item dropdown-item-unread">
                                     <div class="dropdown-item-avatar">
-                                        <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-3.png" class="rounded-circle">
+                                        <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-3.png') ?>" class="rounded-circle">
                                         <div class="is-online"></div>
                                     </div>
                                     <div class="dropdown-item-desc">
@@ -135,7 +135,7 @@
                                 </a>
                                 <a href="#" class="dropdown-item">
                                     <div class="dropdown-item-avatar">
-                                        <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-4.png" class="rounded-circle">
+                                        <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-4.png') ?>" class="rounded-circle">
                                     </div>
                                     <div class="dropdown-item-desc">
                                         <b>Ardian Rahardiansyah</b>
@@ -145,7 +145,7 @@
                                 </a>
                                 <a href="#" class="dropdown-item">
                                     <div class="dropdown-item-avatar">
-                                        <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-5.png" class="rounded-circle">
+                                        <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-5.png') ?>" class="rounded-circle">
                                     </div>
                                     <div class="dropdown-item-desc">
                                         <b>Alfa Zulkarnain</b>
@@ -219,7 +219,7 @@
                         </div>
                     </li>
                     <li class="dropdown"><a href="#" data-toggle="dropdown" class="nav-link dropdown-toggle nav-link-lg nav-link-user">
-                            <img alt="image" src="<?= base_url() ?>/template/assets/img/avatar/avatar-1.png" class="rounded-circle mr-1">
+                            <img alt="image" src="<?= base_url('template/assets/img/avatar/avatar-1.png') ?>" class="rounded-circle mr-1">
                             <div class="d-sm-none d-lg-inline-block">Hi, Marwa Azizah</div>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right">
@@ -235,14 +235,11 @@
                             </a>
                             <div class="dropdown-divider"></div>
                             <?php if (logged_in()) : ?>
-                                <!-- <a href="/logout" class="dropdown-item has-icon text-danger">
-                                    <i class="fas fa-sign-out-alt"></i> Logout
-                                </a> -->
-                                <a href="http://localhost/myweb" class="dropdown-item has-icon text-danger">
+                                <a href="<?= site_url('logout') ?>" class="dropdown-item has-icon text-danger">
                                     <i class="fas fa-sign-out-alt"></i> Logout
                                 </a>
                             <?php else : ?>
-                                <a href="/login" class="dropdown-item has-icon text-danger">
+                                <a href="<?= site_url('login') ?>" class="dropdown-item has-icon text-danger">
                                     <i class="fas fa-sign-out-alt"></i> Login
                                 </a>
                             <?php endif; ?>
@@ -253,10 +250,10 @@
             <div class="main-sidebar">
                 <aside id="sidebar-wrapper">
                     <div class="sidebar-brand">
-                        <a href="index.html">Akuntansi Web</a>
+                        <a href="<?= site_url('/') ?>">Akuntansi Web</a>
                     </div>
                     <div class="sidebar-brand sidebar-brand-sm">
-                        <a href="index.html">St</a>
+                        <a href="<?= site_url('/') ?>">St</a>
                     </div>
                     <ul class="sidebar-menu">
                         <!-- Ini cara memanggil menu -->
@@ -288,12 +285,12 @@
     </div>
 
     <!-- General JS Scripts -->
-    <!-- General JS Scripts -->
-    <script src="<?= base_url('template/node_modules/jquery/dist/jquery.min.js') ?>"></script>
-    <script src="<?= base_url() ?>/template/node_modules/datatables/media/js/jquery.dataTables.min.js"></script>
-    <script src="<?= base_url('template/node_modules/bootstrap/dist/js/bootstrap.min.js') ?>"></script>
-    <script src="<?= base_url() ?>/template/node_modules/datatables.net-bs4/js/dataTables.bootstrap4.min.js"></script>
-    <script src="<?= base_url('template/node_modules/nicescroll/dist/jquery.nicescroll.min.js') ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/jquery/dist/jquery.min.js') ? base_url('template/node_modules/jquery/dist/jquery.min.js') : 'https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js' ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/popper.js/dist/umd/popper.min.js') ? base_url('template/node_modules/popper.js/dist/umd/popper.min.js') : 'https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js' ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/datatables/media/js/jquery.dataTables.min.js') ? base_url('template/node_modules/datatables/media/js/jquery.dataTables.min.js') : 'https://cdn.jsdelivr.net/npm/datatables.net@1.10.21/js/jquery.dataTables.min.js' ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/bootstrap/dist/js/bootstrap.min.js') ? base_url('template/node_modules/bootstrap/dist/js/bootstrap.min.js') : 'https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js' ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/datatables.net-bs4/js/dataTables.bootstrap4.min.js') ? base_url('template/node_modules/datatables.net-bs4/js/dataTables.bootstrap4.min.js') : 'https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.21/js/dataTables.bootstrap4.min.js' ?>"></script>
+    <script src="<?= is_file(FCPATH . 'template/node_modules/nicescroll/dist/jquery.nicescroll.min.js') ? base_url('template/node_modules/nicescroll/dist/jquery.nicescroll.min.js') : 'https://cdn.jsdelivr.net/npm/jquery.nicescroll@3.7.6/jquery.nicescroll.min.js' ?>"></script>
     <!-- <script src="<?= base_url('template/assets/js/custom.js') ?>"></script> -->
 
     <script src="<?= base_url('template/assets/js/stisla.js') ?>"></script>

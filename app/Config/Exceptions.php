@@ -2,9 +2,12 @@
 
 namespace Config;
 
+use App\Libraries\DatabaseExceptionHandler;
 use CodeIgniter\Config\BaseConfig;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Debug\ExceptionHandler;
 use CodeIgniter\Debug\ExceptionHandlerInterface;
+use mysqli_sql_exception;
 use Psr\Log\LogLevel;
 use Throwable;
 
@@ -101,6 +104,10 @@ class Exceptions extends BaseConfig
      */
     public function handler(int $statusCode, Throwable $exception): ExceptionHandlerInterface
     {
+        if ($exception instanceof DatabaseException || $exception instanceof mysqli_sql_exception) {
+            return new DatabaseExceptionHandler();
+        }
+
         return new ExceptionHandler($this);
     }
 }

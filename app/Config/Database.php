@@ -193,11 +193,34 @@ class Database extends Config
     {
         parent::__construct();
 
+        $this->default['hostname'] = $this->readEnv('DB_HOST', $this->default['hostname']);
+        $this->default['username'] = $this->readEnv('DB_USER', $this->default['username']);
+        $this->default['password'] = $this->readEnv('DB_PASS', $this->default['password']);
+        $this->default['database'] = $this->readEnv('DB_NAME', $this->default['database']);
+        $this->default['port']     = (int) $this->readEnv('DB_PORT', (string) $this->default['port']);
+        $this->default['DBDebug']  = (ENVIRONMENT !== 'production');
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+    }
+
+    private function readEnv(string $key, string $default): string
+    {
+        $val = getenv($key);
+        if ($val !== false) {
+            return (string) $val;
+        }
+        if (array_key_exists($key, $_ENV)) {
+            return (string) $_ENV[$key];
+        }
+        if (array_key_exists($key, $_SERVER)) {
+            return (string) $_SERVER[$key];
+        }
+
+        return $default;
     }
 }

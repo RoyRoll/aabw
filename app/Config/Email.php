@@ -6,7 +6,7 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = 'duosbrosg3@gmail.com';
+    public string $fromEmail  = '';
     public string $fromName   = 'Admin AKN SV-IPB';
     public string $recipients = '';
 
@@ -33,12 +33,12 @@ class Email extends BaseConfig
     /**
      * SMTP Username
      */
-    public string $SMTPUser = 'duosbrosg3@gmail.com';
+    public string $SMTPUser = '';
 
     /**
      * SMTP Password
      */
-    public string $SMTPPass = '*Rio252a';
+    public string $SMTPPass = '';
 
     /**
      * SMTP Port
@@ -63,6 +63,19 @@ class Email extends BaseConfig
      *             465 should set this to ''.
      */
     public string $SMTPCrypto = 'ssl';
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->fromEmail  = getenv('MAIL_FROM_EMAIL') ?: $this->fromEmail;
+        $this->fromName   = getenv('MAIL_FROM_NAME') ?: $this->fromName;
+        $this->SMTPHost   = getenv('SMTP_HOST') ?: $this->SMTPHost;
+        $this->SMTPUser   = getenv('SMTP_USER') ?: $this->SMTPUser;
+        $this->SMTPPass   = getenv('SMTP_PASS') ?: $this->SMTPPass;
+        $this->SMTPPort   = (int) (getenv('SMTP_PORT') ?: $this->SMTPPort);
+        $this->SMTPCrypto = getenv('SMTP_CRYPTO') !== false ? (string) getenv('SMTP_CRYPTO') : $this->SMTPCrypto;
+    }
 
     /**
      * Enable word-wrap
