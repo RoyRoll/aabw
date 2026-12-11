@@ -9,10 +9,10 @@ class SeederPenyesuaian extends Seeder
     public function run()
     {
         $adjustments = [
-            ['2026-12-31', 'Penyesuaian pemakaian perlengkapan kantor akhir periode', 'AJP Perlengkapan', '5108', '1103', 1200000],
-            ['2026-12-31', 'Penyesuaian beban sewa kantor bulan Desember', 'AJP Beban Sewa', '5106', '1104', 1000000],
-            ['2026-12-31', 'Penyesuaian penyusutan peralatan kantor', 'AJP Penyusutan', '5107', '1202', 500000],
-            ['2026-12-31', 'Penyesuaian gaji karyawan yang masih harus dibayar', 'AJP Utang Gaji', '5101', '2102', 800000],
+            ['2025-10-31', 'Penyesuaian pemakaian perlengkapan kantor akhir periode', 'AJP Perlengkapan', '5108', '1103', 1200000],
+            ['2025-10-31', 'Penyesuaian beban sewa kantor bulan Oktober', 'AJP Beban Sewa', '5106', '1104', 1000000],
+            ['2025-10-31', 'Penyesuaian penyusutan peralatan kantor', 'AJP Penyusutan', '5107', '1202', 500000],
+            ['2025-10-31', 'Penyesuaian gaji karyawan yang masih harus dibayar', 'AJP Utang Gaji', '5101', '2102', 800000],
         ];
 
         $now = date('Y-m-d H:i:s');
